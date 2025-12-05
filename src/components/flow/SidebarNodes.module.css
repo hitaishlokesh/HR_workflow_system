@@ -1,0 +1,49 @@
+.sidebar {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 4;
+  background: white;
+  padding: 10px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.title {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.nodeItem {
+  margin-bottom: 8px;
+}
+
+.nodeButton {
+  display: block;
+  padding: 8px 12px;
+  cursor: grab;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: #f8f9fa;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.nodeButton:hover {
+  background-color: #e9ecef;
+  cursor: grab;
+}
+
+.nodeButton:active {
+  cursor: grabbing;
+  opacity: 0.5;
+}
+
+.helpText {
+  font-size: 11px;
+  color: #666;
+  margin-top: 8px;
+  font-style: italic;
+}
+

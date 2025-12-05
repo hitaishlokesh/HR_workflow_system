@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { serialize, validateGraph } from '../../utils/graph';
 import { simulateWorkflow } from '../../api/client';
+import styles from './SandboxPanel.module.css';
 
 export default function SandboxPanel() {
   const [logs, setLogs] = useState<any[]>([]);
@@ -41,39 +42,14 @@ export default function SandboxPanel() {
   };
 
   return (
-    <div className="panel" style={{
-      display: 'flex',
-      flexDirection: 'column',
-      height: '100%',
-      overflow: 'hidden'
-    }}>
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: 16,
-        paddingBottom: 12,
-        borderBottom: '2px solid #e9ecef'
-      }}>
-        <h4 style={{margin: 0, fontSize: 18, fontWeight: 600, color: '#212529'}}>
+    <div className={`panel ${styles.container}`}>
+      <div className={styles.header}>
+        <h4 className={styles.title}>
           🧪 Sandbox
         </h4>
         {running && (
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            fontSize: 12,
-            color: '#007bff'
-          }}>
-            <div style={{
-              width: 12,
-              height: 12,
-              border: '2px solid #007bff',
-              borderTopColor: 'transparent',
-              borderRadius: '50%',
-              animation: 'spin 0.8s linear infinite'
-            }} />
+          <div className={styles.runningIndicator}>
+            <div className={styles.spinner} />
             Running...
           </div>
         )}
@@ -82,46 +58,11 @@ export default function SandboxPanel() {
       <button 
         onClick={runSim} 
         disabled={running}
-        style={{
-          width: '100%',
-          padding: '12px 16px',
-          backgroundColor: running ? '#6c757d' : '#007bff',
-          color: 'white',
-          border: 'none',
-          borderRadius: '6px',
-          cursor: running ? 'not-allowed' : 'pointer',
-          fontWeight: 500,
-          fontSize: 14,
-          transition: 'all 0.2s',
-          boxShadow: running ? 'none' : '0 2px 4px rgba(0,123,255,0.2)',
-          marginBottom: 16
-        }}
-        onMouseEnter={(e) => {
-          if (!running) {
-            e.currentTarget.style.backgroundColor = '#0056b3';
-            e.currentTarget.style.transform = 'translateY(-1px)';
-            e.currentTarget.style.boxShadow = '0 4px 8px rgba(0,123,255,0.3)';
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!running) {
-            e.currentTarget.style.backgroundColor = '#007bff';
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '0 2px 4px rgba(0,123,255,0.2)';
-          }
-        }}
+        className={styles.runButton}
       >
         {running ? (
-          <span style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8}}>
-            <span style={{
-              width: 14,
-              height: 14,
-              border: '2px solid white',
-              borderTopColor: 'transparent',
-              borderRadius: '50%',
-              animation: 'spin 0.8s linear infinite',
-              display: 'inline-block'
-            }} />
+          <span className={styles.buttonContent}>
+            <span className={styles.buttonSpinner} />
             Running Simulation...
           </span>
         ) : (
@@ -130,76 +71,37 @@ export default function SandboxPanel() {
       </button>
 
       {summary && (
-        <div style={{
-          padding: '10px 12px',
-          backgroundColor: '#d4edda',
-          border: '1px solid #c3e6cb',
-          borderRadius: '6px',
-          marginBottom: 12,
-          fontSize: 13
-        }}>
-          <div style={{fontWeight: 600, color: '#155724', marginBottom: 4}}>
+        <div className={styles.summary}>
+          <div className={styles.summaryTitle}>
             ✓ Simulation Complete
           </div>
-          <div style={{color: '#155724'}}>
+          <div className={styles.summaryText}>
             {summary.steps ? `Executed ${summary.steps} step${summary.steps !== 1 ? 's' : ''}` : 'Workflow executed successfully'}
           </div>
         </div>
       )}
 
-      <div style={{
-        flex: 1,
-        overflowY: 'auto',
-        padding: '8px 0',
-        minHeight: 0
-      }}>
+      <div className={styles.logsContainer}>
         {logs.length === 0 ? (
-          <div style={{
-            textAlign: 'center',
-            padding: '20px',
-            color: '#6c757d',
-            fontSize: 13,
-            fontStyle: 'italic'
-          }}>
+          <div className={styles.emptyState}>
             No simulation logs yet. Click "Run Simulation" to test your workflow.
           </div>
         ) : (
-          <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
+          <div className={styles.logsList}>
             {logs.map((l, i) => (
               <div 
                 key={i} 
-                style={{
-                  padding: '10px 12px',
-                  borderRadius: '6px',
-                  fontSize: 13,
-                  lineHeight: '1.5',
-                  backgroundColor: l.level === 'error' ? '#f8d7da' : '#e7f3ff',
-                  border: `1px solid ${l.level === 'error' ? '#f5c6cb' : '#b8daff'}`,
-                  color: l.level === 'error' ? '#721c24' : '#004085',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 8
-                }}
+                className={`${styles.logEntry} ${l.level === 'error' ? styles.logEntryError : styles.logEntryInfo}`}
               >
-                <span style={{
-                  fontSize: 16,
-                  lineHeight: '1',
-                  flexShrink: 0
-                }}>
+                <span className={styles.logIcon}>
                   {l.level === 'error' ? '❌' : '✓'}
                 </span>
-                <span style={{flex: 1}}>{l.text}</span>
+                <span className={styles.logText}>{l.text}</span>
               </div>
             ))}
           </div>
         )}
       </div>
-
-      <style>{`
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
     </div>
   );
 }
